@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="Force-Aware Retargeting of Two-Character Interactions for Physics-Based Motion Tracking. A force-aware retargeting method that adapts the reference motion of a cooperative interaction to changes in body weight and load, so that a physics-based controller can track it within the characters' joint torque limits.">
+  <meta name="keywords" content="motion retargeting, physics-based character animation, two character interaction, reinforcement learning, human-object interaction">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Force-Aware Retargeting of Two-Character Interactions</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+
+  <style>
+    .figure-caption {
+      font-size: 0.9rem;
+      color: #555;
+      margin-top: 0.75rem;
+    }
+    .method-figure img {
+      border-radius: 10px;
+    }
+    .section-light {
+      background-color: #f7f7f9;
+    }
+    .results-table {
+      font-size: 0.9rem;
+    }
+    .results-table td, .results-table th {
+      text-align: center;
+      vertical-align: middle;
+    }
+    .results-table td.is-left, .results-table th.is-left {
+      text-align: left;
+    }
+    .result-video video {
+      width: 100%;
+      border-radius: 10px;
+      background-color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="https://loveyourdaddy.github.io/JIS/">
+      <span class="icon">
+          <i class="fas fa-home"></i>
+      </span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ==================== Hero ==================== -->
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <!-- title -->
+          <h1 class="title is-1 publication-title">Force-Aware Retargeting of Two-Character Interactions for Physics-Based Motion Tracking</h1>
+
+          <!-- Authors -->
+          <!-- TODO: replace with the author list and affiliations once the paper is de-anonymized. -->
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Anonymous Authors</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- Paper and code are not released yet. -->
+              <span class="link-block">
+                <button class="external-link button is-normal is-rounded is-dark" disabled>
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper (Coming soon)</span>
+                </button>
+              </span>
+              <span class="link-block">
+                <button class="external-link button is-normal is-rounded is-dark" disabled>
+                  <span class="icon">
+                      <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code (Coming soon)</span>
+                </button>
+              </span>
+              <!-- Video Link. -->
+              <span class="link-block">
+                <a href="#results"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-video"></i>
+                  </span>
+                  <span>Results</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Teaser ==================== -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div class="result-video">
+        <video poster="./static/images/posters/teaser.jpg" autoplay muted loop playsinline preload="metadata">
+          <source src="./static/videos/teaser.mp4" type="video/mp4">
+        </video>
+      </div>
+      <img src="./static/images/paper/teaser.png" style="margin-top: 1.5rem;" alt="Teaser: a cooperative interaction retargeted to characters of different sizes and masses, and to a heavier shared object">
+      <h2 class="subtitle has-text-centered" style="margin-top: 1rem;">
+        <b>Force-aware retargeting</b> retargets a cooperative interaction to characters of different
+        sizes and masses, or to a heavier shared object. The translucent gray figures show the actors
+        and the box in the captured motions, and the colored figures show the simulated characters.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Abstract ==================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Motion retargeting in physics simulation adapts a captured motion to a character with a
+            different body. In cooperative interactions, the characters often support each other or
+            share an object's weight, so changes in their body characteristics or the load alter the
+            forces each character must exert. Existing methods preserve the spatial relationships
+            between the characters but ignore the forces they exchange, often demanding joint torques
+            beyond what a simulated character can exert.
+          </p>
+          <p>
+            We present a <b>force-aware retargeting</b> method that adapts the reference motion of a
+            cooperative interaction to changes in body weight and load, so a physics-based controller
+            can track it within the characters' joint torque limits. The method consists of two modules.
+            Before training, <b>static pose optimization</b> jointly solves for both characters' poses,
+            keeping each character balanced over its feet within its joint torque limits. During
+            training, <b>reference adaptation</b> evaluates candidate postures through tracking-policy
+            rollouts under full dynamics and adjusts the reference motion toward the postures the policy
+            can track most effectively.
+          </p>
+          <p>
+            On human&ndash;human and human&ndash;object interactions with varying body sizes and loads,
+            our method achieves higher success rates than the baselines, with the largest gains under
+            the heaviest loads.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Method Overview ==================== -->
+<section class="section section-light">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full method-figure">
+        <h2 class="title is-3">Method Overview</h2>
+        <img src="./static/images/paper/overview.png" alt="Overview: static pose optimization produces the initial reference, and reference adaptation refines it during training">
+        <p class="figure-caption has-text-justified">
+          <b>Overview.</b> <b>Static pose optimization</b> produces the initial reference
+          <i>m</i><sup>0</sup>, and <b>reference adaptation</b> moves it during training toward the
+          candidates <i>m<sup>k</sup></i> that the policy can track most effectively in simulation.
+          The output is the adapted reference <i>m</i><sup>*</sup> and the tracking policy
+          <i>&pi;</i><sup>*</sup>.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Static pose optimization ==================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Static Pose Optimization</h2>
+      </div>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-half">
+        <div class="content has-text-justified">
+          <p>
+            Static pose optimization retargets the captured interaction to the target characters while
+            keeping each character in <b>static equilibrium</b>. It solves for a per-frame pose offset by
+            minimizing an energy that combines <b>kinematic terms</b>, which preserve the captured
+            interaction, and <b>static terms</b>, which keep each character in equilibrium under the
+            loads it bears with its joint torques within limits.
+          </p>
+          <p>
+            The <b>balance term</b> keeps each load-bearing character balanced over its planted feet.
+            For a character at rest, the ground reaction force must act at the balance point where the
+            moment due to gravity is balanced by the moment due to the load; the character stays balanced
+            when this point lies within the support area of the planted feet.
+            The <b>torque utilization term</b> penalizes joints whose static torque &mdash; the torque
+            the actuator must exert to hold a pose at rest against gravity and the loads &mdash; exceeds
+            a fraction of its limit.
+          </p>
+          <p>
+            Because the balance point can move far from the center of the planted feet under a load, the
+            offsets are solved in two stages: the feet are first shifted toward the balance point measured
+            without the static terms, and the pose is then solved again with the static terms, bringing
+            the balance point over the moved feet.
+          </p>
+        </div>
+      </div>
+      <div class="column is-half method-figure has-text-centered">
+        <img src="./static/images/paper/balance.png" alt="Balance point under load: gravity and the load must be balanced by the ground reaction force within the support area of the feet">
+        <p class="figure-caption">
+          <b>Balance point under load.</b> The ground reaction force (green) must act at the balance
+          point where the moment due to gravity on the character of total mass <i>m</i> is balanced by
+          the moment due to the load (red).
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Reference adaptation ==================== -->
+<section class="section section-light">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full method-figure">
+        <h2 class="title is-3">Reference Adaptation</h2>
+        <img src="./static/images/paper/reference_adaptation.png" alt="Reference adaptation: candidate reference motions are scored from policy rollouts and the posture distribution is updated with CEM">
+        <p class="figure-caption has-text-justified">
+          <b>Overview of reference adaptation.</b> A single policy <i>&pi;</i> tracks the <i>K</i>
+          candidates <i>m<sup>k</sup></i> edited from the reference <i>m</i><sup>0</sup>, and their
+          scores <i>s<sup>k</sup></i> update the distribution of the posture parameters. The green
+          dashed arrow carries the static utilization <i>&eta;<sup>k</sup></i>, computed on each
+          candidate without simulation, and the red dashed arrow carries the hold rate
+          <i>R<sup>k</sup></i> and torque saturation <i>P<sup>k</sup></i>, measured in the rollouts
+          of the policy.
+        </p>
+      </div>
+    </div>
+
+    <div class="columns is-centered" style="margin-top: 1.5rem;">
+      <div class="column is-half">
+        <div class="content has-text-justified">
+          <p>
+            Static pose optimization treats the character in each frame as being at rest, and therefore
+            ignores the inertial forces and the changes in contact forces that arise when the bodies
+            speed up or slow down during the motion. <b>Reference adaptation</b> accounts for them by
+            adjusting the reference motions during training to postures that the policy can sustain
+            under the <b>full dynamics</b>.
+          </p>
+          <p>
+            We search for the adapted reference motion with the <b>cross-entropy method (CEM)</b>, which
+            suits the task because the score of a reference motion comes from simulated rollouts of the
+            policy, through which no gradient flows back to the reference motion. A set of
+            <b>posture parameters</b> defines offsets from the reference motion within each interaction
+            window: the elbow swivel, the spine pitch, the reach of the root toward the interaction
+            target, and the height of the root through knee bending.
+          </p>
+          <p>
+            Each candidate is scored by its window <b>hold rate</b>, its <b>torque saturation</b>, and the
+            <b>static utilization</b> of each character. The best-scoring fraction of the candidates forms
+            the elite set, and the distributions move toward its statistics, so the next candidates are
+            drawn closer to the postures that the policy tracks most effectively. The search runs
+            alongside policy training, so the policy keeps learning on the reference motions as they change.
+          </p>
+        </div>
+      </div>
+      <div class="column is-half method-figure has-text-centered">
+        <img src="./static/images/paper/posture_params.png" alt="Posture parameters: elbow swivel, spine pitch, root reach, and root height">
+        <p class="figure-caption">
+          <b>Posture parameters.</b> Offsets from the reference motion within each interaction window:
+          elbow swivel, spine pitch, root reach, and root height.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Results ==================== -->
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Results</h2>
+      </div>
+    </div>
+
+    <!-- HHI: salsa -->
+    <div class="columns is-centered">
+      <div class="column is-full result-video has-text-centered">
+        <h3 class="title is-4">Human&ndash;Human Interaction</h3>
+        <video controls poster="./static/images/posters/hhi_salsa.jpg" preload="metadata">
+          <source src="./static/videos/hhi_salsa.mp4" type="video/mp4">
+        </video>
+        <p class="figure-caption has-text-justified">
+          Salsa dancing retargeted to a larger partner <i>B</i>. The translucent figures show the
+          captured motion at the original scales.
+        </p>
+      </div>
+    </div>
+
+    <!-- HOI: box weights -->
+    <div class="columns is-centered" style="margin-top: 1.5rem;">
+      <div class="column is-full result-video has-text-centered">
+        <h3 class="title is-4">Human&ndash;Object Interaction</h3>
+        <video controls poster="./static/images/posters/hoi_box_weights.jpg" preload="metadata">
+          <source src="./static/videos/hoi_box_weights.mp4" type="video/mp4">
+        </video>
+        <p class="figure-caption has-text-justified">
+          The box-carrying motion retargeted to different box weights with a small partner <i>B</i>.
+          The characters lift, carry, and set down a shared box of 20, 40, 60, and 80&nbsp;kg.
+        </p>
+      </div>
+    </div>
+
+    <!-- Other interactions -->
+    <div class="columns is-centered has-text-centered" style="margin-top: 1.5rem;">
+      <div class="column is-four-fifths">
+        <h3 class="title is-4">Other Interactions</h3>
+      </div>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-half result-video has-text-centered">
+        <video controls poster="./static/images/posters/caregiving.jpg" preload="metadata">
+          <source src="./static/videos/caregiving.mp4" type="video/mp4">
+        </video>
+        <p class="figure-caption">
+          Caregiving motions, such as helping a partner get up from a bed and from a chair.
+        </p>
+      </div>
+      <div class="column is-half result-video has-text-centered">
+        <video controls poster="./static/images/posters/pushup.jpg" preload="metadata">
+          <source src="./static/videos/pushup.mp4" type="video/mp4">
+        </video>
+        <p class="figure-caption">
+          Push-ups in which <i>A</i> holds the legs of a larger partner <i>B</i>. To stay balanced,
+          <i>A</i> leans further forward and bends its knees.
+        </p>
+      </div>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-full result-video has-text-centered">
+        <video controls poster="./static/images/posters/throw_catch.jpg" preload="metadata">
+          <source src="./static/videos/throw_catch.mp4" type="video/mp4">
+        </video>
+        <p class="figure-caption has-text-justified">
+          Throwing and catching a 10&nbsp;kg box (left) and a 40&nbsp;kg box (right). With the heavier
+          box, the characters lean further forward and bend their knees more.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Comparison and ablation ==================== -->
+<section class="section section-light">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Comparison with Baselines and Ablations</h2>
+      </div>
+    </div>
+
+    <div class="columns is-centered">
+      <div class="column is-full result-video has-text-centered">
+        <h3 class="title is-4">Human&ndash;Human Interaction</h3>
+        <video controls poster="./static/images/posters/comparison_hhi.jpg" preload="metadata">
+          <source src="./static/videos/comparison_hhi.mp4" type="video/mp4">
+        </video>
+        <p class="figure-caption has-text-justified">
+          Salsa with a larger <i>B</i>, compared against the baselines (upper) and our variants (lower).
+          The red color shows the torque utilization, how close each joint comes to its torque limit.
+          The characters retargeted with the reference adaptation (w/o static, Ours) still complete the
+          backward step, whereas the others fall one after another.
+        </p>
+      </div>
+    </div>
+
+    <div class="columns is-centered" style="margin-top: 1.5rem;">
+      <div class="column is-full result-video has-text-centered">
+        <h3 class="title is-4">Human&ndash;Object Interaction</h3>
+        <video controls poster="./static/images/posters/comparison_hoi.jpg" preload="metadata">
+          <source src="./static/videos/comparison_hoi.mp4" type="video/mp4">
+        </video>
+        <p class="figure-caption has-text-justified">
+          Carrying a 20&nbsp;kg box. In IM and w/o static (upper), <i>B</i>'s shoulder and elbow reach
+          their torque limits. In w/o adapt. and Ours (lower), <i>B</i>'s arm torques remain below their
+          limits while carrying the load.
+        </p>
+      </div>
+    </div>
+
+    <div class="columns is-centered" style="margin-top: 1.5rem;">
+      <div class="column is-full result-video has-text-centered">
+        <h3 class="title is-4">Effect of the Reference Adaptation</h3>
+        <video controls poster="./static/images/posters/ablation_60kg.jpg" preload="metadata">
+          <source src="./static/videos/ablation_60kg.mp4" type="video/mp4">
+        </video>
+        <p class="figure-caption has-text-justified">
+          A heavier 60&nbsp;kg box shows the effect of the reference adaptation.
+          <i>B</i> in w/o adapt. (left) leans forward, whereas <i>B</i> in Ours (right) keeps its torso
+          straight.
+        </p>
+      </div>
+    </div>
+
+    <div class="columns is-centered" style="margin-top: 1.5rem;">
+      <div class="column is-full method-figure has-text-centered">
+        <img src="./static/images/paper/qualitative_hhi.png" alt="Qualitative comparison on human-human interaction: our method completes the backward step while the baselines lose balance">
+        <p class="figure-caption has-text-justified">
+          <b>Qualitative comparison on HHI.</b> Salsa dancing with the scaled partner during a step, in
+          which <i>B</i> moves backward while holding hands, creating a large force between their hands.
+          Top: the source motion and the methods with adaptation. Bottom: the other methods at the frame
+          where saturated joints make the characters fall. Colors show the torque utilization. With the
+          scaled partner, our method and the variant without the static terms, both of which use
+          reference adaptation, completed the backward step, whereas the baselines and the variant
+          without adaptation lost balance and fell during it.
+        </p>
+      </div>
+    </div>
+
+    <div class="columns is-centered" style="margin-top: 1.5rem;">
+      <div class="column is-full method-figure has-text-centered">
+        <img src="./static/images/paper/qualitative_hoi.png" alt="Qualitative ablation on human-object interaction with an 80 kg box">
+        <p class="figure-caption has-text-justified">
+          <b>Qualitative ablation on HOI.</b> Two characters carry an 80&nbsp;kg box together, with
+          <i>A</i> in blue and <i>B</i> in orange. Top: the reference motions. Bottom: the simulated
+          rollouts at the same frame, where colors show the torque utilization. Without adaptation, the
+          character leaned forward with saturated joints and the box dragged along the floor; without the
+          static terms, the character collapsed onto the box. In our method, reference adaptation
+          straightened up <i>B</i>'s torso, shifting the box's weight to its arms and legs and keeping
+          the box above the floor.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Humanoid robot ==================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full result-video">
+        <h2 class="title is-3">Retargeting to a Humanoid Robot</h2>
+        <video controls poster="./static/images/posters/humanoid_robot.jpg" preload="metadata">
+          <source src="./static/videos/humanoid_robot.mp4" type="video/mp4">
+        </video>
+        <p class="figure-caption has-text-justified">
+          We also retargeted the interaction to a humanoid robot, replacing partner <i>B</i> with the
+          Unitree G1. <i>A</i> dances salsa with the robot, shown from two views.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Quantitative results ==================== -->
+<section class="section section-light">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Quantitative Results</h2>
+        <div class="content has-text-justified">
+          <p>
+            Each trained policy is evaluated on its adapted reference motion over 256 rollouts.
+            <b>Succ.</b> is the fraction of rollouts in which both characters reach the end of the
+            episode, and <b>Contact</b> is the fraction of rollouts that complete the interaction window
+            with all contacts kept. For HOI, <b>Lift.</b> is the fraction of frames in which the box is
+            lifted off the floor as it is in the reference motion, and <b>Err.</b> is the mean distance
+            between the box in the reference motion and in simulation. We compare against
+            Interaction-graph (IG) and Interaction-mesh (IM), and ablate the static terms (w/o static)
+            and reference adaptation (w/o adapt.).
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table 1: HHI -->
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h3 class="title is-5 has-text-centered">Results on HHI</h3>
+        <table class="table is-fullwidth is-narrow results-table">
+          <thead>
+            <tr>
+              <th class="is-left"><i>s<sup>B</sup></i></th>
+              <th class="is-left">Method</th>
+              <th>Succ. &uarr;</th>
+              <th>Contact &uarr;</th>
+              <th class="is-left">Method</th>
+              <th>Succ. &uarr;</th>
+              <th>Contact &uarr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="3">1.0</td>
+              <td class="is-left">IG</td><td>0.569</td><td>0.687</td>
+              <td class="is-left">w/o static</td><td>0.989</td><td>0.883</td>
+            </tr>
+            <tr>
+              <td class="is-left">IM</td><td>0.981</td><td>0.872</td>
+              <td class="is-left">w/o adapt.</td><td>0.992</td><td><b>0.969</b></td>
+            </tr>
+            <tr>
+              <td class="is-left"><b>Ours</b></td><td><b>1.000</b></td><td><b>0.925</b></td>
+              <td class="is-left"><b>Ours</b></td><td><b>1.000</b></td><td>0.925</td>
+            </tr>
+            <tr>
+              <td rowspan="3">1.2</td>
+              <td class="is-left">IG</td><td>0.321</td><td>0.619</td>
+              <td class="is-left">w/o static</td><td>0.918</td><td>0.887</td>
+            </tr>
+            <tr>
+              <td class="is-left">IM</td><td>0.867</td><td><b>0.924</b></td>
+              <td class="is-left">w/o adapt.</td><td>0.749</td><td>0.848</td>
+            </tr>
+            <tr>
+              <td class="is-left"><b>Ours</b></td><td><b>0.943</b></td><td>0.910</td>
+              <td class="is-left"><b>Ours</b></td><td><b>0.943</b></td><td><b>0.910</b></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="figure-caption has-text-centered">
+          Comparison (left) and ablation (right) on HHI, with the partner at its original scale
+          (<i>s<sup>B</sup></i>&nbsp;=&nbsp;1.0) and scaled up (<i>s<sup>B</sup></i>&nbsp;=&nbsp;1.2).
+        </p>
+      </div>
+    </div>
+
+    <!-- Table 2: HOI -->
+    <div class="columns is-centered" style="margin-top: 1.5rem;">
+      <div class="column is-full">
+        <h3 class="title is-5 has-text-centered">Results on HOI</h3>
+        <table class="table is-fullwidth is-narrow results-table">
+          <thead>
+            <tr>
+              <th class="is-left"><i>M</i></th>
+              <th class="is-left">Method</th>
+              <th>Succ. &uarr;</th><th>Contact &uarr;</th><th>Lift. &uarr;</th><th>Err. &darr;</th>
+              <th class="is-left">Method</th>
+              <th>Succ. &uarr;</th><th>Contact &uarr;</th><th>Lift. &uarr;</th><th>Err. &darr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="3">20 kg</td>
+              <td class="is-left">IG</td><td>0.375</td><td>0.630</td><td>0.279</td><td>0.161</td>
+              <td class="is-left">w/o static</td><td>0.864</td><td>0.992</td><td><b>0.971</b></td><td><b>0.029</b></td>
+            </tr>
+            <tr>
+              <td class="is-left">IM</td><td>0.872</td><td>0.938</td><td><b>0.943</b></td><td><b>0.032</b></td>
+              <td class="is-left">w/o adapt.</td><td><b>0.932</b></td><td><b>0.996</b></td><td>0.886</td><td>0.037</td>
+            </tr>
+            <tr>
+              <td class="is-left"><b>Ours</b></td><td><b>0.909</b></td><td><b>0.958</b></td><td>0.919</td><td>0.036</td>
+              <td class="is-left"><b>Ours</b></td><td>0.909</td><td>0.958</td><td>0.919</td><td>0.036</td>
+            </tr>
+            <tr>
+              <td rowspan="3">40 kg</td>
+              <td class="is-left">IG</td><td>0.284</td><td>0.555</td><td>0.142</td><td>0.168</td>
+              <td class="is-left">w/o static</td><td>0.807</td><td>0.943</td><td><b>0.664</b></td><td>0.070</td>
+            </tr>
+            <tr>
+              <td class="is-left">IM</td><td>0.746</td><td>0.865</td><td>0.543</td><td>0.084</td>
+              <td class="is-left">w/o adapt.</td><td>0.864</td><td>0.940</td><td>0.443</td><td>0.088</td>
+            </tr>
+            <tr>
+              <td class="is-left"><b>Ours</b></td><td><b>0.874</b></td><td><b>0.968</b></td><td><b>0.662</b></td><td><b>0.067</b></td>
+              <td class="is-left"><b>Ours</b></td><td><b>0.874</b></td><td><b>0.968</b></td><td>0.662</td><td><b>0.067</b></td>
+            </tr>
+            <tr>
+              <td rowspan="3">60 kg</td>
+              <td class="is-left">IG</td><td>0.021</td><td>0.033</td><td>0.033</td><td>0.235</td>
+              <td class="is-left">w/o static</td><td>0.620</td><td>0.774</td><td>0.243</td><td>0.146</td>
+            </tr>
+            <tr>
+              <td class="is-left">IM</td><td>0.637</td><td>0.731</td><td>0.262</td><td>0.128</td>
+              <td class="is-left">w/o adapt.</td><td><b>0.716</b></td><td><b>0.843</b></td><td><b>0.286</b></td><td>0.130</td>
+            </tr>
+            <tr>
+              <td class="is-left"><b>Ours</b></td><td><b>0.702</b></td><td><b>0.833</b></td><td><b>0.286</b></td><td><b>0.126</b></td>
+              <td class="is-left"><b>Ours</b></td><td>0.702</td><td>0.833</td><td><b>0.286</b></td><td><b>0.126</b></td>
+            </tr>
+            <tr>
+              <td rowspan="3">80 kg</td>
+              <td class="is-left">IG</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.219</td>
+              <td class="is-left">w/o static</td><td>0.033</td><td>0.041</td><td>0.012</td><td><b>0.153</b></td>
+            </tr>
+            <tr>
+              <td class="is-left">IM</td><td>0.035</td><td>0.044</td><td>0.005</td><td>0.171</td>
+              <td class="is-left">w/o adapt.</td><td>0.381</td><td>0.479</td><td>0.139</td><td>0.184</td>
+            </tr>
+            <tr>
+              <td class="is-left"><b>Ours</b></td><td><b>0.487</b></td><td><b>0.608</b></td><td><b>0.179</b></td><td><b>0.163</b></td>
+              <td class="is-left"><b>Ours</b></td><td><b>0.487</b></td><td><b>0.608</b></td><td><b>0.179</b></td><td>0.163</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="figure-caption has-text-centered">
+          Comparison (left) and ablation (right) on HOI as the mass <i>M</i> of the shared box grows.
+          Our method achieves the highest success rate at every box mass, with the largest margin at the
+          heaviest box.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Conclusion ==================== -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Conclusion</h2>
+        <div class="content has-text-justified">
+          <p>
+            We presented a force-aware retargeting framework for cooperative two-character interactions
+            with bodies or shared objects that differ from the captured motions. The framework yields
+            adapted reference motions and a policy that reproduces the interaction under heavy loads in a
+            physically feasible way. Static pose optimization retargets the captured poses to postures in
+            static equilibrium within the torque limits, and reference adaptation refines them toward
+            postures the characters can track under full dynamics during training. By combining the two,
+            our method succeeded in reaching the end of the episode more often than the baselines that
+            preserve only spatial relationships, with the largest margins under the heaviest loads.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <a class="icon-link" href="https://loveyourdaddy.github.io/JIS/">
+        <i class="fas fa-home"></i>
+      </a>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This website is licensed under a <a rel="license"
+                                                href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+          <p>
+            This page is built on the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>
+            website template.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
